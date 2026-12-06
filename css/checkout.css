@@ -1,0 +1,380 @@
+
+/* =====================================
+   LA VIE D'ÈRIA - CHECKOUT PAGE
+===================================== */
+
+/* CHECKOUT HERO */
+
+.checkout-hero {
+    width: 100%;
+    padding: 75px 20px;
+    background-color: #F5F1E8;
+    text-align: center;
+}
+
+.checkout-hero p {
+    margin-bottom: 12px;
+    color: #C5A15B;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 4px;
+}
+
+.checkout-hero h1 {
+    margin-bottom: 12px;
+    color: #111;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 52px;
+    font-weight: 500;
+}
+
+.checkout-hero span {
+    color: #777;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+
+/* CHECKOUT CONTAINER */
+
+.checkout-container {
+    display: grid;
+    grid-template-columns: 1.5fr 0.9fr;
+    gap: 65px;
+
+    max-width: 1250px;
+    margin: 70px auto;
+    padding: 0 35px;
+}
+
+
+/* SECTION TITLES */
+
+.checkout-form-section h2,
+.order-summary h2 {
+    margin-bottom: 30px;
+    color: #111;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 30px;
+    font-weight: 500;
+}
+
+
+/* FORM */
+
+#checkout-form {
+    width: 100%;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 23px;
+}
+
+.form-group label {
+    margin-bottom: 10px;
+    color: #333;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.7px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #dedbd4;
+    background-color: #fff;
+
+    color: #333;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+
+    outline: none;
+    transition: border-color 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #C5A15B;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: #aaa;
+}
+
+.form-group textarea {
+    resize: vertical;
+}
+
+
+/* PAYMENT SECTION */
+
+.payment-section {
+    margin-top: 40px;
+    padding-top: 30px;
+    border-top: 1px solid #e5e0d7;
+}
+
+.payment-section h2 {
+    margin-bottom: 22px;
+    color: #111;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 500;
+}
+
+.payment-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    margin-bottom: 15px;
+    padding: 17px 20px;
+
+    border: 1px solid #dedbd4;
+    background-color: #fff;
+
+    color: #444;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+
+    cursor: pointer;
+    transition: border-color 0.3s ease;
+}
+
+.payment-option:hover {
+    border-color: #C5A15B;
+}
+
+.payment-option input {
+    accent-color: #C5A15B;
+    cursor: pointer;
+}
+
+
+/* PLACE ORDER BUTTON */
+
+.place-order-btn {
+    width: 100%;
+    margin-top: 30px;
+    padding: 18px 20px;
+
+    border: 1px solid #111;
+    background-color: #111;
+    color: #fff;
+
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.place-order-btn:hover {
+    border-color: #C5A15B;
+    background-color: #C5A15B;
+}
+
+
+/* ORDER SUMMARY */
+
+.order-summary {
+    height: fit-content;
+    padding: 35px;
+    border: 1px solid #e5e0d7;
+    background-color: #F9F7F2;
+}
+
+.order-summary h2 {
+    padding-bottom: 20px;
+    border-bottom: 1px solid #dedbd4;
+}
+
+
+/* CHECKOUT PRODUCTS */
+
+#checkout-products {
+    margin-bottom: 25px;
+}
+
+.checkout-product {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+
+    padding: 15px 0;
+    border-bottom: 1px solid #e5e0d7;
+}
+
+.checkout-product-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.checkout-product-name {
+    color: #222;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.checkout-product-size {
+    color: #888;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+}
+
+.checkout-product-price {
+    color: #333;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+
+/* SUMMARY LINES */
+
+.summary-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+
+    margin-bottom: 18px;
+
+    color: #666;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+}
+
+.summary-total {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+
+    margin-top: 25px;
+    padding-top: 22px;
+    border-top: 1px solid #dedbd4;
+
+    color: #111;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+
+/* FOOTER */
+
+.main-footer {
+    margin-top: 80px;
+    padding: 45px 20px;
+    background-color: #111;
+    text-align: center;
+}
+
+.main-footer p {
+    margin-bottom: 12px;
+    color: #C5A15B;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 25px;
+    letter-spacing: 3px;
+}
+
+.main-footer span {
+    display: block;
+    margin-bottom: 20px;
+    color: #ddd;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+}
+
+.main-footer small {
+    color: #888;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+}
+
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 900px) {
+
+    .checkout-container {
+        grid-template-columns: 1fr;
+        gap: 45px;
+        max-width: 700px;
+    }
+
+    .order-summary {
+        width: 100%;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .checkout-hero {
+        padding: 55px 15px;
+    }
+
+    .checkout-hero h1 {
+        font-size: 39px;
+    }
+
+    .checkout-container {
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .checkout-form-section h2 {
+        font-size: 26px;
+    }
+
+    .order-summary {
+        padding: 25px 20px;
+    }
+
+}
+
+/* EMPTY CHECKOUT */
+
+.empty-checkout {
+    color: #777;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    line-height: 2;
+}
+
+.empty-checkout a {
+    display: block;
+    margin-top: 10px;
+    color: #C5A15B;
+    text-decoration: none;
+}
+
+.empty-checkout a:hover {
+    text-decoration: underline;
+}

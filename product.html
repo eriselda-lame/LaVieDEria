@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="sq">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Discover the details of our exclusive fashion collection at La Vie d'Èria.">
+
+    <title>Product Details | La Vie d'Èria</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/product.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <a href="index.html" class="logo">LA VIE D'ÈRIA</a>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="shop.html">Shop</a>
+            <a href="about.html">About</a>
+            <a href="contact.html">Contact</a>
+            <a href="favorites.html">Favorites</a>
+            <a href="cart.html">Cart</a>
+        </nav>
+    </header>
+
+    <!-- PRODUCT DETAILS -->
+    <main class="product-details-container">
+
+        <div class="product-details-image">
+            <img id="product-image" src="" alt="Product image">
+        </div>
+
+        <div class="product-details-info">
+
+            <p class="product-category" id="product-category"></p>
+
+            <h1 id="product-name">Product Name</h1>
+
+            <p class="product-price" id="product-price"></p>
+
+            <div class="product-description">
+                <h3>Product Description</h3>
+                <p id="product-description"></p>
+            </div>
+
+            <div class="product-size">
+                <label for="product-size">Select Size</label>
+
+                <select id="product-size">
+                    <option value="">Choose your size</option>
+                    <option value="XS">XS</option>
+                    <option value="S">S</option>
+                    <option value="M">M</option>
+                    <option value="L">L</option>
+                    <option value="XL">XL</option>
+                </select>
+            </div>
+
+            <button type="button" id="add-product-to-cart">
+                ADD TO CART
+            </button>
+
+            <p class="product-note">
+                Elegance is a way of life.
+            </p>
+
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <p>© 2026 La Vie d'Èria. All Rights Reserved.</p>
+    </footer>
+<script src="js/product.js"></script>
+</body>
+</html>

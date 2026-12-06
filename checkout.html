@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="sq">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Përfundoni porosinë tuaj në La Vie d’Èria.">
+
+    <title>Checkout | La Vie d’Èria</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/checkout.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="main-header">
+
+        <div class="logo">
+            <a href="index.html">LA VIE D’ÈRIA</a>
+        </div>
+
+        <nav class="navbar">
+            <a href="index.html">HOME</a>
+            <a href="shop.html">SHOP</a>
+            <a href="about.html">ABOUT</a>
+            <a href="contact.html">CONTACT</a>
+        </nav>
+
+        <div class="header-icons">
+            <a href="favorites.html">♡</a>
+            <a href="cart.html">🛍</a>
+        </div>
+
+    </header>
+
+    <!-- CHECKOUT HERO -->
+    <section class="checkout-hero">
+
+        <p>LA VIE D’ÈRIA</p>
+
+        <h1>Complete Your Order</h1>
+
+        <span>Elegance is a way of life.</span>
+
+    </section>
+
+    <!-- CHECKOUT CONTENT -->
+    <main class="checkout-container">
+
+        <div class="checkout-form-section">
+
+            <h2>Billing & Shipping Details</h2>
+
+            <form id="checkout-form">
+
+                <div class="form-row">
+
+                    <div class="form-group">
+                        <label for="first-name">First Name *</label>
+                        <input type="text" id="first-name" name="firstName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="last-name">Last Name *</label>
+                        <input type="text" id="last-name" name="lastName" required>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address *</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number *</label>
+                    <input type="tel" id="phone" name="phone" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="address">Street Address *</label>
+                    <input type="text" id="address" name="address" placeholder="Street name and building number" required>
+                </div>
+
+                <div class="form-row">
+
+                    <div class="form-group">
+                        <label for="city">City *</label>
+                        <input type="text" id="city" name="city" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="postal-code">Postal Code</label>
+                        <input type="text" id="postal-code" name="postalCode">
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label for="country">Country *</label>
+                    <select id="country" name="country" required>
+                        <option value="">Select Country</option>
+                        <option value="Albania">Albania</option>
+                        <option value="Kosovo">Kosovo</option>
+                        <option value="North Macedonia">North Macedonia</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="notes">Order Notes (Optional)</label>
+                    <textarea id="notes" name="notes" rows="4" placeholder="Additional information about your order..."></textarea>
+                </div>
+
+                <!-- PAYMENT -->
+                <div class="payment-section">
+
+                    <h2>Payment Method</h2>
+
+                    <label class="payment-option">
+                        <input type="radio" name="payment" value="cash" required>
+                        <span>Cash on Delivery</span>
+                    </label>
+
+                    <label class="payment-option">
+                        <input type="radio" name="payment" value="bank">
+                        <span>Bank Transfer</span>
+                    </label>
+
+                </div>
+
+                <button type="submit" class="place-order-btn">
+                    PLACE ORDER
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- ORDER SUMMARY -->
+        <aside class="order-summary">
+
+            <h2>Your Order</h2>
+
+            <div id="checkout-products">
+                <!-- Products will appear here -->
+            </div>
+
+            <div class="summary-line">
+                <span>Subtotal</span>
+                <span id="checkout-subtotal">€0.00</span>
+            </div>
+
+            <div class="summary-line">
+                <span>Shipping</span>
+                <span id="checkout-shipping">€0.00</span>
+            </div>
+
+            <div class="summary-total">
+                <span>Total</span>
+                <span id="checkout-total">€0.00</span>
+            </div>
+
+        </aside>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="main-footer">
+
+        <p>LA VIE D’ÈRIA</p>
+
+        <span>Elegance is a way of life.</span>
+
+        <small>© 2026 La Vie d’Èria. All Rights Reserved.</small>
+
+    </footer>
+
+    <script src="js/checkout.js"></script>
+
+</body>
+</html>

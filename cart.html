@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="sq">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Review your shopping bag at La Vie d’Èria.">
+
+    <title>Shopping Bag | La Vie d’Èria</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/cart.css">
+</head>
+
+
+<body>
+
+    <!-- Announcement Bar -->
+    <div class="announcement-bar">
+        Complimentary shipping on orders over €100
+    </div>
+
+
+    <!-- Header -->
+    <header class="main-header">
+
+        <div class="header-container">
+
+            <a href="index.html" class="logo">
+                La Vie d’Èria
+            </a>
+
+            <nav class="main-nav">
+                <a href="index.html">Home</a>
+                <a href="shop.html">Shop</a>
+                <a href="about.html">About</a>
+                <a href="contact.html">Contact</a>
+            </nav>
+
+            <div class="header-icons">
+
+                <a href="favorites.html" aria-label="Favorites">
+                    ♡
+                </a>
+
+                <a href="cart.html" class="active-icon" aria-label="Shopping cart">
+                    🛍
+                </a>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- Cart Hero -->
+    <section class="cart-hero">
+
+        <div class="cart-hero-content">
+
+            <p class="hero-subtitle">YOUR SELECTION</p>
+
+            <h1>Shopping Bag</h1>
+
+            <span>Beautiful pieces, waiting to be yours.</span>
+
+        </div>
+
+    </section>
+
+
+    <!-- Shopping Cart Section -->
+    <main class="cart-section">
+
+        <div class="cart-heading">
+
+            <div>
+                <p class="section-subtitle">YOUR PURCHASE</p>
+                <h2>Shopping Bag</h2>
+            </div>
+
+            <p class="cart-count">
+                <span id="cart-count">0</span> ITEMS
+            </p>
+
+        </div>
+
+
+        <div class="cart-layout">
+
+            <!-- Cart Products -->
+            <div class="cart-products" id="cart-products">
+
+                <!-- Products will be displayed here using JavaScript -->
+
+                <div class="empty-cart">
+
+                    <div class="empty-cart-icon">
+                        ♧
+                    </div>
+
+                    <h3>Your shopping bag is empty</h3>
+
+                    <p>
+                        It looks like you haven't added anything to your bag yet.
+                        Explore our collection and find your next favorite piece.
+                    </p>
+
+                    <a href="shop.html" class="continue-shopping">
+                        CONTINUE SHOPPING
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- Order Summary -->
+            <aside class="order-summary">
+
+                <h3>ORDER SUMMARY</h3>
+
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal">€0.00</span>
+                </div>
+
+                <div class="summary-row">
+                    <span>Shipping</span>
+                    <span id="cart-shipping">Calculated at checkout</span>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-total">
+                    <span>Total</span>
+                    <span id="cart-total">€0.00</span>
+                </div>
+
+
+                <p class="shipping-note">
+                    Complimentary shipping on orders over €100.
+                </p>
+
+                <button type="button" class="checkout-button" id="checkout-button">
+                    <a href="checkout.html" class="checkout-btn">
+    PROCEED TO CHECKOUT
+</a>
+                </button>
+
+                <a href="shop.html" class="back-to-shop">
+                    Continue Shopping
+                </a>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+
+    <!-- Closing Section -->
+    <section class="cart-closing">
+
+        <p>LA VIE D’ÈRIA</p>
+
+        <h2>Elegance is a way of life.</h2>
+
+        <a href="shop.html">DISCOVER THE COLLECTION</a>
+
+    </section>
+
+
+    <!-- Footer -->
+    <footer class="main-footer">
+
+        <div class="footer-container">
+
+            <div class="footer-brand">
+
+                <h2>La Vie d’Èria</h2>
+
+                <p>
+                    Elegance is a way of life.
+                    Discover timeless fashion and express your individuality.
+                </p>
+
+            </div>
+
+
+            <div class="footer-column">
+
+                <h3>QUICK LINKS</h3>
+
+                <a href="index.html">Home</a>
+                <a href="shop.html">Shop</a>
+                <a href="about.html">About Us</a>
+                <a href="contact.html">Contact</a>
+
+            </div>
+
+
+            <div class="footer-column">
+
+                <h3>CUSTOMER CARE</h3>
+
+                <a href="#">Shipping & Delivery</a>
+                <a href="#">Returns & Exchanges</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms & Conditions</a>
+
+            </div>
+
+
+            <div class="footer-column newsletter">
+
+                <h3>STAY CONNECTED</h3>
+
+                <p>Be the first to discover our latest collections.</p>
+
+                <form>
+
+                    <input
+                        type="email"
+                        placeholder="Your email address"
+                        aria-label="Your email address"
+                    >
+
+                    <button type="submit">JOIN</button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+
+        <div class="footer-bottom">
+
+            <p>© 2026 La Vie d’Èria. All rights reserved.</p>
+
+            <p>Elegance in every detail.</p>
+
+        </div>
+
+    </footer>
+
+<script src="js/cart.js"></script>
+</body>
+</html>
+```
