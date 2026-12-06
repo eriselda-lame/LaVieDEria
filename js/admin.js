@@ -1,65 +1,19 @@
 
 // ========================================
 // LA VIE D'ÈRIA - ADMIN PANEL JAVASCRIPT
+// MySQL + PHP API + IMAGE UPLOAD
 // ========================================
 
 
 // ========================================
-// 1. PRODUKTET FILLESTARE
+// 1. ADRESA E API-SË
 // ========================================
 
-const produktetFillestare = [
-    {
-        id: "dress-01",
-        name: "Midnight Satin Dress",
-        price: 59.90,
-        category: "dresses",
-        image: "images/products/dress-01.jpg",
-        description: "Elegant satin dress."
-    },
-    {
-        id: "set-01",
-        name: "Élégance Set",
-        price: 74.90,
-        category: "sets",
-        image: "images/products/set-01.jpg",
-        description: "Elegant matching set."
-    },
-    {
-        id: "jeans-01",
-        name: "Classic Wide Jeans",
-        price: 44.90,
-        category: "jeans",
-        image: "images/products/jeans-01.jpg",
-        description: "Classic wide-leg jeans."
-    },
-    {
-        id: "teddy-01",
-        name: "Soft Teddy Jacket",
-        price: 89.90,
-        category: "plush",
-        image: "images/products/teddy-01.jpg",
-        description: "Soft teddy jacket."
-    }
-];
+const API_PRODUKTEVE = "api/manage-products.php";
 
 
 // ========================================
-// 2. MARRJA E PRODUKTEVE
-// ========================================
-
-let produktet = JSON.parse(
-    localStorage.getItem("lavieAdminProducts")
-);
-
-if (!produktet) {
-    produktet = produktetFillestare;
-    ruajProduktet();
-}
-
-
-// ========================================
-// 3. ELEMENTET HTML
+// 2. ELEMENTET HTML
 // ========================================
 
 const listaProdukteve = document.getElementById("admin-products-list");
@@ -69,28 +23,22 @@ const formularContainer = document.getElementById("product-form-container");
 const butoniShto = document.getElementById("add-product-btn");
 const butoniAnulo = document.getElementById("cancel-product-btn");
 
+const fushaEmri = document.getElementById("admin-product-name");
+const fushaCmimi = document.getElementById("admin-product-price");
+const fushaKategoria = document.getElementById("admin-product-category");
+const fushaImazhi = document.getElementById("admin-product-image");
+const fushaPershkrimi = document.getElementById("admin-product-description");
+
 const numriProdukteve = document.getElementById("total-products");
 const numriPorosive = document.getElementById("total-orders");
-
 const listaPorosive = document.getElementById("admin-orders-list");
 
+let produktet = [];
 let idDukeNdryshuar = null;
 
 
 // ========================================
-// 4. RUAJTJA E PRODUKTEVE
-// ========================================
-
-function ruajProduktet() {
-    localStorage.setItem(
-        "lavieAdminProducts",
-        JSON.stringify(produktet)
-    );
-}
-
-
-// ========================================
-// 5. MBROJTJA E TEKSTIT
+// 3. FUNKSIONI PËR SIGURINË E TEKSTIT
 // ========================================
 
 function siguroTekstin(vlera) {
@@ -107,182 +55,382 @@ function siguroTekstin(vlera) {
 
 
 // ========================================
-// 6. SHFAQJA E PRODUKTEVE
+// 4. LEXIMI I PËRGJIGJES NGA API
 // ========================================
 
-function shfaqProduktet() {
-    listaProdukteve.innerHTML = "";
+async function lexoPergjigjen(response) {
+    let rezultat;
 
-    produktet.forEach(produkti => {
-        listaProdukteve.innerHTML += `
-            <tr>
-                <td>${siguroTekstin(produkti.name)}</td>
-                <td>${siguroTekstin(produkti.category)}</td>
-                <td>€${Number(produkti.price).toFixed(2)}</td>
-                <td>
-                    <button
-                        type="button"
-                        class="edit-product-btn"
-                        data-id="${siguroTekstin(produkti.id)}">
-                        EDIT
-                    </button>
+    try {
+        rezultat = await response.json();
+    } catch {
+        throw new Error("Serveri nuk ktheu një përgjigje JSON të vlefshme.");
+    }
 
-                    <button
-                        type="button"
-                        class="delete-product-btn"
-                        data-id="${siguroTekstin(produkti.id)}">
-                        DELETE
-                    </button>
-                </td>
-            </tr>
-        `;
-    });
+    if (!response.ok || rezultat.success === false) {
+        throw new Error(
+            rezultat.message || `Gabim në server (${response.status}).`
+        );
+    }
 
-    numriProdukteve.textContent = produktet.length;
+    return rezultat;
 }
 
 
 // ========================================
-// 7. HAPJA E FORMULARIT
+// 5. MARRJA E PRODUKTEVE NGA MYSQL
 // ========================================
 
-butoniShto.addEventListener("click", function() {
-    formularProdukti.reset();
-    idDukeNdryshuar = null;
-
-    formularContainer.style.display = "block";
-
-    formularContainer.querySelector("h3").textContent = "Add New Product";
-
-    formularContainer.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
-});
-
-
-// ========================================
-// 8. MBYLLJA E FORMULARIT
-// ========================================
-
-butoniAnulo.addEventListener("click", function() {
-    formularProdukti.reset();
-    idDukeNdryshuar = null;
-
-    formularContainer.style.display = "none";
-});
-
-
-// ========================================
-// 9. SHTIMI DHE NDRYSHIMI I PRODUKTEVE
-// ========================================
-
-formularProdukti.addEventListener("submit", function(event) {
-    event.preventDefault();
-
-    const emri = document.getElementById("admin-product-name").value.trim();
-    const cmimi = Number(document.getElementById("admin-product-price").value);
-    const kategoria = document.getElementById("admin-product-category").value;
-    const imazhi = document.getElementById("admin-product-image").value.trim();
-    const pershkrimi = document.getElementById("admin-product-description").value.trim();
-
-    if (!emri || !Number.isFinite(cmimi) || cmimi <= 0 || !kategoria || !imazhi) {
-        alert("Please complete all required fields correctly.");
-        return;
-    }
-
-    if (idDukeNdryshuar) {
-        const indeksi = produktet.findIndex(
-            produkti => produkti.id === idDukeNdryshuar
-        );
-
-        if (indeksi !== -1) {
-            produktet[indeksi].name = emri;
-            produktet[indeksi].price = cmimi;
-            produktet[indeksi].category = kategoria;
-            produktet[indeksi].image = imazhi;
-            produktet[indeksi].description = pershkrimi;
-        }
-
-        alert("Product updated successfully!");
-    } else {
-        produktet.push({
-            id: "product-" + Date.now(),
-            name: emri,
-            price: cmimi,
-            category: kategoria,
-            image: imazhi,
-            description: pershkrimi
+async function merrProduktet() {
+    try {
+        const response = await fetch(API_PRODUKTEVE, {
+            method: "GET",
+            credentials: "same-origin",
+            cache: "no-store"
         });
 
-        alert("Product added successfully!");
+        const rezultat = await lexoPergjigjen(response);
+
+        produktet = Array.isArray(rezultat.data)
+            ? rezultat.data
+            : [];
+
+        shfaqProduktet();
+        shfaqDashboard();
+
+    } catch (gabimi) {
+        console.error("Gabim gjatë marrjes së produkteve:", gabimi);
+
+        if (listaProdukteve) {
+            listaProdukteve.innerHTML = `
+                <tr>
+                    <td colspan="4">
+                        Nuk u arrit të merreshin produktet nga databaza.
+                        ${siguroTekstin(gabimi.message)}
+                    </td>
+                </tr>
+            `;
+        }
+    }
+}
+
+
+// ========================================
+// 6. SHFAQJA E PRODUKTEVE
+// ========================================
+
+function shfaqProduktet() {
+    if (!listaProdukteve) return;
+
+    listaProdukteve.innerHTML = "";
+
+    if (produktet.length === 0) {
+        listaProdukteve.innerHTML = `
+            <tr>
+                <td colspan="4">No products available yet.</td>
+            </tr>
+        `;
     }
 
-    ruajProduktet();
-    shfaqProduktet();
+    produktet.forEach(produkti => {
+        const rreshti = document.createElement("tr");
 
-    formularProdukti.reset();
-    idDukeNdryshuar = null;
+        rreshti.innerHTML = `
+            <td>${siguroTekstin(produkti.name)}</td>
+            <td>${siguroTekstin(produkti.category)}</td>
+            <td>€${Number(produkti.price).toFixed(2)}</td>
+            <td>
+                <button
+                    type="button"
+                    class="edit-product-btn"
+                    data-id="${siguroTekstin(produkti.id)}">
+                    EDIT
+                </button>
 
-    formularContainer.style.display = "none";
-    formularContainer.querySelector("h3").textContent = "Add New Product";
-});
+                <button
+                    type="button"
+                    class="delete-product-btn"
+                    data-id="${siguroTekstin(produkti.id)}">
+                    DELETE
+                </button>
+            </td>
+        `;
+
+        listaProdukteve.appendChild(rreshti);
+    });
+
+    if (numriProdukteve) {
+        numriProdukteve.textContent = produktet.length;
+    }
+}
 
 
 // ========================================
-// 10. EDIT DHE DELETE PRODUKTET
+// 7. HAPJA E FORMULARIT PËR PRODUKT TË RI
 // ========================================
 
-listaProdukteve.addEventListener("click", function(event) {
-    const id = event.target.dataset.id;
+if (butoniShto) {
+    butoniShto.addEventListener("click", function() {
+        formularProdukti.reset();
 
-    if (!id) return;
+        idDukeNdryshuar = null;
 
-    if (event.target.classList.contains("edit-product-btn")) {
-        const produkti = produktet.find(
-            element => element.id === id
-        );
-
-        if (!produkti) return;
-
-        idDukeNdryshuar = id;
-
-        document.getElementById("admin-product-name").value = produkti.name;
-        document.getElementById("admin-product-price").value = produkti.price;
-        document.getElementById("admin-product-category").value = produkti.category;
-        document.getElementById("admin-product-image").value = produkti.image;
-        document.getElementById("admin-product-description").value = produkti.description || "";
+        fushaImazhi.dataset.currentImage = "";
 
         formularContainer.style.display = "block";
-        formularContainer.querySelector("h3").textContent = "Edit Product";
+
+        formularContainer.querySelector("h3").textContent =
+            "Add New Product";
 
         formularContainer.scrollIntoView({
             behavior: "smooth",
             block: "start"
         });
-    }
-
-    if (event.target.classList.contains("delete-product-btn")) {
-        const konfirmo = confirm(
-            "Are you sure you want to delete this product?"
-        );
-
-        if (!konfirmo) return;
-
-        produktet = produktet.filter(
-            produkti => produkti.id !== id
-        );
-
-        ruajProduktet();
-        shfaqProduktet();
-
-        alert("Product deleted successfully!");
-    }
-});
+    });
+}
 
 
 // ========================================
-// 11. MARRJA E POROSIVE
+// 8. ANULIMI I FORMULARIT
+// ========================================
+
+if (butoniAnulo) {
+    butoniAnulo.addEventListener("click", function() {
+        formularProdukti.reset();
+
+        idDukeNdryshuar = null;
+        fushaImazhi.dataset.currentImage = "";
+
+        formularContainer.style.display = "none";
+
+        formularContainer.querySelector("h3").textContent =
+            "Add New Product";
+    });
+}
+
+
+// ========================================
+// 9. SHTIMI DHE EDITIMI I PRODUKTEVE
+// ========================================
+
+if (formularProdukti) {
+    formularProdukti.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const emri = fushaEmri.value.trim();
+        const cmimi = Number(fushaCmimi.value);
+        const kategoria = fushaKategoria.value;
+        const pershkrimi = fushaPershkrimi.value.trim();
+
+        const fotografia = fushaImazhi.files[0];
+
+        if (
+            !emri ||
+            !Number.isFinite(cmimi) ||
+            cmimi <= 0 ||
+            !kategoria
+        ) {
+            alert("Please complete all required fields correctly.");
+            return;
+        }
+
+        // Për produkt të ri fotografia është e detyrueshme.
+        if (!idDukeNdryshuar && !fotografia) {
+            alert("Please select a product image.");
+            return;
+        }
+
+        // Kontrollojmë formatin në anën e shfletuesit.
+        if (fotografia) {
+            const formatetLejuara = [
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+            ];
+
+            if (!formatetLejuara.includes(fotografia.type)) {
+                alert("Only JPG, PNG and WEBP images are allowed.");
+                return;
+            }
+
+            if (fotografia.size > 5 * 1024 * 1024) {
+                alert("Image must be smaller than 5 MB.");
+                return;
+            }
+        }
+
+        // Krijojmë FormData për të dërguar fotografinë.
+        const teDhenat = new FormData();
+
+        teDhenat.append(
+            "id",
+            idDukeNdryshuar || "product-" + Date.now()
+        );
+
+        teDhenat.append("name", emri);
+        teDhenat.append("price", cmimi);
+        teDhenat.append("category", kategoria);
+        teDhenat.append("description", pershkrimi);
+
+        // Dërgojmë skedarin vetëm nëse është zgjedhur.
+        if (fotografia) {
+            teDhenat.append("image", fotografia);
+        }
+
+        let metoda = "POST";
+
+        if (idDukeNdryshuar) {
+            teDhenat.append("_method", "PUT");
+        }
+
+        const butoniRuaj = formularProdukti.querySelector(
+            'button[type="submit"]'
+        );
+
+        if (butoniRuaj) {
+            butoniRuaj.disabled = true;
+            butoniRuaj.textContent = "SAVING...";
+        }
+
+        try {
+            const response = await fetch(API_PRODUKTEVE, {
+                method: metoda,
+                credentials: "same-origin",
+                body: teDhenat
+            });
+
+            const rezultat = await lexoPergjigjen(response);
+
+            alert(
+                rezultat.message ||
+                (metoda === "POST"
+                    ? "Product added successfully!"
+                    : "Product updated successfully!")
+            );
+
+            formularProdukti.reset();
+
+            idDukeNdryshuar = null;
+            fushaImazhi.dataset.currentImage = "";
+
+            formularContainer.style.display = "none";
+
+            formularContainer.querySelector("h3").textContent =
+                "Add New Product";
+
+            await merrProduktet();
+
+        } catch (gabimi) {
+            console.error("Gabim gjatë ruajtjes:", gabimi);
+
+            alert(
+                "Product could not be saved.\n\n" +
+                gabimi.message
+            );
+
+        } finally {
+            if (butoniRuaj) {
+                butoniRuaj.disabled = false;
+                butoniRuaj.textContent = "SAVE PRODUCT";
+            }
+        }
+    });
+}
+
+
+// ========================================
+// 10. EDITIMI DHE FSHIRJA E PRODUKTEVE
+// ========================================
+
+if (listaProdukteve) {
+    listaProdukteve.addEventListener("click", async function(event) {
+        const butoni = event.target.closest("button");
+
+        if (!butoni) return;
+
+        const id = butoni.dataset.id;
+
+        if (!id) return;
+
+
+        // EDIT PRODUCT
+
+        if (butoni.classList.contains("edit-product-btn")) {
+            const produkti = produktet.find(
+                element => String(element.id) === String(id)
+            );
+
+            if (!produkti) return;
+
+            idDukeNdryshuar = produkti.id;
+
+            formularProdukti.reset();
+
+            fushaEmri.value = produkti.name || "";
+            fushaCmimi.value = produkti.price || "";
+            fushaKategoria.value = produkti.category || "";
+            fushaPershkrimi.value = produkti.description || "";
+
+            // Input type="file" nuk pranon vlera të vendosura me JavaScript.
+            fushaImazhi.value = "";
+
+            // Ruajmë adresën ekzistuese për rastin kur nuk ngarkohet fotografi e re.
+            fushaImazhi.dataset.currentImage = produkti.image || "";
+
+            formularContainer.style.display = "block";
+
+            formularContainer.querySelector("h3").textContent =
+                "Edit Product";
+
+            formularContainer.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }
+
+
+        // DELETE PRODUCT
+
+        if (butoni.classList.contains("delete-product-btn")) {
+            const konfirmo = confirm(
+                "Are you sure you want to delete this product?"
+            );
+
+            if (!konfirmo) return;
+
+            try {
+                const response = await fetch(API_PRODUKTEVE, {
+                    method: "DELETE",
+                    credentials: "same-origin",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ id: id })
+                });
+
+                const rezultat = await lexoPergjigjen(response);
+
+                alert(
+                    rezultat.message || "Product deleted successfully!"
+                );
+
+                await merrProduktet();
+
+            } catch (gabimi) {
+                console.error("Gabim gjatë fshirjes:", gabimi);
+
+                alert(
+                    "Product could not be deleted.\n\n" +
+                    gabimi.message
+                );
+            }
+        }
+    });
+}
+
+
+// ========================================
+// 11. MENAXHIMI I POROSIVE
 // ========================================
 
 let porosite = JSON.parse(
@@ -298,7 +446,19 @@ const statusetPorosive = [
 
 
 // ========================================
-// 12. PLOTESIMI I POROSIVE TE VJETRA
+// 12. RUAJTJA E POROSIVE
+// ========================================
+
+function ruajPorosite() {
+    localStorage.setItem(
+        "lavieOrders",
+        JSON.stringify(porosite)
+    );
+}
+
+
+// ========================================
+// 13. PLOTËSIMI I POROSIVE TË VJETRA
 // ========================================
 
 function perditesoPorositeVjetra() {
@@ -325,18 +485,6 @@ function perditesoPorositeVjetra() {
 
 
 // ========================================
-// 13. RUAJTJA E POROSIVE
-// ========================================
-
-function ruajPorosite() {
-    localStorage.setItem(
-        "lavieOrders",
-        JSON.stringify(porosite)
-    );
-}
-
-
-// ========================================
 // 14. NGJYRAT E STATUSIT
 // ========================================
 
@@ -355,7 +503,7 @@ function perditesoNgjyrenStatusit(select) {
 
 
 // ========================================
-// 15. LLOGARITJA E TOTALIT TE POROSISE
+// 15. LLOGARITJA E TOTALIT TË POROSISË
 // ========================================
 
 function llogaritPorosine(porosia) {
@@ -367,16 +515,15 @@ function llogaritPorosine(porosia) {
         const cmimi = Number(produkti.price) || 0;
         const sasia = Number(produkti.quantity) || 1;
 
-        return shuma + (cmimi * sasia);
+        return shuma + cmimi * sasia;
     }, 0);
 
     const shipping = subtotal >= 100 ? 0 : 5;
-    const total = subtotal + shipping;
 
     return {
         subtotal,
         shipping,
-        total
+        total: subtotal + shipping
     };
 }
 
@@ -386,8 +533,13 @@ function llogaritPorosine(porosia) {
 // ========================================
 
 function shfaqPorosite() {
+    if (!listaPorosive) return;
+
     listaPorosive.innerHTML = "";
-    numriPorosive.textContent = porosite.length;
+
+    if (numriPorosive) {
+        numriPorosive.textContent = porosite.length;
+    }
 
     if (porosite.length === 0) {
         listaPorosive.innerHTML = `
@@ -418,40 +570,42 @@ function shfaqPorosite() {
             `)
             .join("");
 
-        listaPorosive.innerHTML += `
-            <tr>
-                <td>${siguroTekstin(porosia.orderId)}</td>
-                <td>${siguroTekstin(emriKlientit)}</td>
-                <td>${siguroTekstin(porosia.email)}</td>
-                <td>${produktetPorosise}</td>
-                <td>${siguroTekstin(porosia.payment)}</td>
-                <td>${siguroTekstin(porosia.date)}</td>
+        const rreshti = document.createElement("tr");
 
-                <td>
-                    <select
-                        class="order-status"
-                        data-id="${siguroTekstin(porosia.orderId)}">
-                        ${opsionetStatusit}
-                    </select>
-                </td>
+        rreshti.innerHTML = `
+            <td>${siguroTekstin(porosia.orderId)}</td>
+            <td>${siguroTekstin(emriKlientit)}</td>
+            <td>${siguroTekstin(porosia.email)}</td>
+            <td>${produktetPorosise}</td>
+            <td>${siguroTekstin(porosia.payment)}</td>
+            <td>${siguroTekstin(porosia.date)}</td>
 
-                <td class="order-actions">
-                    <button
-                        type="button"
-                        class="view-order-btn"
-                        data-id="${siguroTekstin(porosia.orderId)}">
-                        VIEW DETAILS
-                    </button>
+            <td>
+                <select
+                    class="order-status"
+                    data-id="${siguroTekstin(porosia.orderId)}">
+                    ${opsionetStatusit}
+                </select>
+            </td>
 
-                    <button
-                        type="button"
-                        class="delete-order-btn"
-                        data-id="${siguroTekstin(porosia.orderId)}">
-                        DELETE
-                    </button>
-                </td>
-            </tr>
+            <td class="order-actions">
+                <button
+                    type="button"
+                    class="view-order-btn"
+                    data-id="${siguroTekstin(porosia.orderId)}">
+                    VIEW DETAILS
+                </button>
+
+                <button
+                    type="button"
+                    class="delete-order-btn"
+                    data-id="${siguroTekstin(porosia.orderId)}">
+                    DELETE
+                </button>
+            </td>
         `;
+
+        listaPorosive.appendChild(rreshti);
     });
 
     document.querySelectorAll(".order-status").forEach(select => {
@@ -461,64 +615,67 @@ function shfaqPorosite() {
 
 
 // ========================================
-// 17. NDRYSHIMI I STATUSIT
+// 17. NDRYSHIMI I STATUSIT TË POROSISË
 // ========================================
 
-listaPorosive.addEventListener("change", function(event) {
-    if (!event.target.classList.contains("order-status")) {
-        return;
-    }
+if (listaPorosive) {
+    listaPorosive.addEventListener("change", function(event) {
+        if (!event.target.classList.contains("order-status")) {
+            return;
+        }
 
-    const id = event.target.dataset.id;
-    const statusiRi = event.target.value;
+        const id = event.target.dataset.id;
+        const statusiRi = event.target.value;
 
-    const porosia = porosite.find(
-        element => element.orderId === id
-    );
+        const porosia = porosite.find(
+            element => element.orderId === id
+        );
 
-    if (!porosia || !statusetPorosive.includes(statusiRi)) {
-        return;
-    }
+        if (!porosia || !statusetPorosive.includes(statusiRi)) {
+            return;
+        }
 
-    porosia.status = statusiRi;
+        porosia.status = statusiRi;
 
-    perditesoNgjyrenStatusit(event.target);
-    ruajPorosite();
+        perditesoNgjyrenStatusit(event.target);
+        ruajPorosite();
 
-    alert("Order status updated successfully!");
-});
+        shfaqDashboard();
+
+        alert("Order status updated successfully!");
+    });
+
+
+    // FSHIRJA E POROSISË
+
+    listaPorosive.addEventListener("click", function(event) {
+        const butoni = event.target.closest(".delete-order-btn");
+
+        if (!butoni) return;
+
+        const id = butoni.dataset.id;
+
+        const konfirmo = confirm(
+            "Are you sure you want to delete this order?"
+        );
+
+        if (!konfirmo) return;
+
+        porosite = porosite.filter(
+            porosia => porosia.orderId !== id
+        );
+
+        ruajPorosite();
+        shfaqPorosite();
+        shfaqDashboard();
+
+        alert("Order deleted successfully!");
+    });
+}
 
 
 // ========================================
-// 18. FSHIRJA E POROSISE
-// ========================================
-
-listaPorosive.addEventListener("click", function(event) {
-    if (!event.target.classList.contains("delete-order-btn")) {
-        return;
-    }
-
-    const id = event.target.dataset.id;
-
-    const konfirmo = confirm(
-        "Are you sure you want to delete this order?"
-    );
-
-    if (!konfirmo) return;
-
-    porosite = porosite.filter(
-        porosia => porosia.orderId !== id
-    );
-
-    ruajPorosite();
-    shfaqPorosite();
-
-    alert("Order deleted successfully!");
-});
-
-
-// ========================================
-// 19. KRIJIMI I DRITARES VIEW DETAILS
+// 18. KRIJIMI I MODALIT TË POROSISË
 // ========================================
 
 function krijoDritarenPorosise() {
@@ -569,7 +726,7 @@ function krijoDritarenPorosise() {
 
 
 // ========================================
-// 20. MBYLLJA E DRITARES
+// 19. MBYLLJA E MODALIT
 // ========================================
 
 function mbyllDritarenPorosise() {
@@ -582,7 +739,7 @@ function mbyllDritarenPorosise() {
 
 
 // ========================================
-// 21. SHFAQJA E DETAJEVE TE POROSISE
+// 20. DETAJET E POROSISË
 // ========================================
 
 function shfaqDetajetPorosise(id) {
@@ -628,9 +785,7 @@ function shfaqDetajetPorosise(id) {
                 </td>
 
                 <td>${sasia}</td>
-
                 <td>€${cmimi.toFixed(2)}</td>
-
                 <td>€${(cmimi * sasia).toFixed(2)}</td>
             </tr>
         `;
@@ -762,22 +917,22 @@ function shfaqDetajetPorosise(id) {
 
 
 // ========================================
-// 22. BUTONI VIEW DETAILS
+// 21. BUTONI VIEW DETAILS
 // ========================================
 
-listaPorosive.addEventListener("click", function(event) {
-    if (!event.target.classList.contains("view-order-btn")) {
-        return;
-    }
+if (listaPorosive) {
+    listaPorosive.addEventListener("click", function(event) {
+        const butoni = event.target.closest(".view-order-btn");
 
-    const id = event.target.dataset.id;
+        if (!butoni) return;
 
-    shfaqDetajetPorosise(id);
-});
+        shfaqDetajetPorosise(butoni.dataset.id);
+    });
+}
 
 
 // ========================================
-// 23. MBYLLJA ME TASTEN ESCAPE
+// 22. MBYLLJA ME ESCAPE
 // ========================================
 
 document.addEventListener("keydown", function(event) {
@@ -788,29 +943,10 @@ document.addEventListener("keydown", function(event) {
 
 
 // ========================================
-// 24. AKTIVIZIMI I FUNKSIONEVE
-// ========================================
-
-perditesoPorositeVjetra();
-
-shfaqProduktet();
-
-shfaqPorosite();
-
-// ========================================
-// LA VIE D'ÈRIA - DASHBOARD STATISTICS
+// 23. STATISTIKAT E DASHBOARD
 // ========================================
 
 function shfaqDashboard() {
-
-    // Marrim produktet dhe porosite nga localStorage
-    const produktetDashboard =
-        JSON.parse(localStorage.getItem("lavieAdminProducts")) || [];
-
-    const porositeDashboard =
-        JSON.parse(localStorage.getItem("lavieOrders")) || [];
-
-    // Elementet HTML
     const totalProducts = document.getElementById("total-products");
     const totalOrders = document.getElementById("total-orders");
     const totalRevenue = document.getElementById("total-revenue");
@@ -818,42 +954,29 @@ function shfaqDashboard() {
     const completedOrders = document.getElementById("completed-orders");
     const recentOrdersList = document.getElementById("recent-orders-list");
 
-    // Numri i produkteve dhe porosive
     if (totalProducts) {
-        totalProducts.textContent = produktetDashboard.length;
+        totalProducts.textContent = produktet.length;
     }
 
     if (totalOrders) {
-        totalOrders.textContent = porositeDashboard.length;
+        totalOrders.textContent = porosite.length;
     }
 
-    // Llogarisim te ardhurat
     let teArdhurat = 0;
 
-    porositeDashboard.forEach(porosia => {
-
-        let nenTotali = 0;
-
-        (porosia.products || []).forEach(produkti => {
-            nenTotali +=
-                Number(produkti.price) * Number(produkti.quantity);
-        });
-
-        const transporti = nenTotali >= 100 ? 0 : 5;
-
-        teArdhurat += nenTotali + transporti;
+    porosite.forEach(porosia => {
+        teArdhurat += llogaritPorosine(porosia).total;
     });
 
     if (totalRevenue) {
         totalRevenue.textContent = `€${teArdhurat.toFixed(2)}`;
     }
 
-    // Llogarisim porosite sipas statusit
-    const nePritje = porositeDashboard.filter(porosia =>
+    const nePritje = porosite.filter(porosia =>
         (porosia.status || "Pending").toLowerCase() === "pending"
     ).length;
 
-    const tePerfunduara = porositeDashboard.filter(porosia =>
+    const tePerfunduara = porosite.filter(porosia =>
         (porosia.status || "Pending").toLowerCase() === "delivered"
     ).length;
 
@@ -865,68 +988,60 @@ function shfaqDashboard() {
         completedOrders.textContent = tePerfunduara;
     }
 
-    // Shfaqim 5 porosite e fundit
-    if (recentOrdersList) {
+    if (!recentOrdersList) return;
 
-        recentOrdersList.innerHTML = "";
+    recentOrdersList.innerHTML = "";
 
-        if (porositeDashboard.length === 0) {
-
-            recentOrdersList.innerHTML = `
-                <tr>
-                    <td colspan="4" class="empty-orders">
-                        No orders available yet.
-                    </td>
-                </tr>
-            `;
-
-            return;
-        }
-
-        const porositeFundit = porositeDashboard
-            .slice()
-            .reverse()
-            .slice(0, 5);
-
-        porositeFundit.forEach(porosia => {
-
-            let nenTotali = 0;
-
-            (porosia.products || []).forEach(produkti => {
-                nenTotali +=
-                    Number(produkti.price) * Number(produkti.quantity);
-            });
-
-            const transporti = nenTotali >= 100 ? 0 : 5;
-            const totali = nenTotali + transporti;
-
-            const emriKlientit =
-                `${porosia.firstName || ""} ${porosia.lastName || ""}`.trim();
-
-            const statusi = porosia.status || "Pending";
-            const statusiClass = statusi.toLowerCase();
-
-            const rreshti = document.createElement("tr");
-
-            rreshti.innerHTML = `
-                <td>${siguroTekstin(porosia.orderId || "N/A")}</td>
-
-                <td>${siguroTekstin(emriKlientit || "Unknown")}</td>
-
-                <td>€${totali.toFixed(2)}</td>
-
-                <td>
-                    <span class="order-status status-${statusiClass}">
-                        ${siguroTekstin(statusi)}
-                    </span>
+    if (porosite.length === 0) {
+        recentOrdersList.innerHTML = `
+            <tr>
+                <td colspan="4" class="empty-orders">
+                    No orders available yet.
                 </td>
-            `;
-
-            recentOrdersList.appendChild(rreshti);
-        });
+            </tr>
+        `;
+        return;
     }
+
+    const porositeFundit = porosite
+        .slice()
+        .reverse()
+        .slice(0, 5);
+
+    porositeFundit.forEach(porosia => {
+        const totali = llogaritPorosine(porosia).total;
+
+        const emriKlientit =
+            `${porosia.firstName || ""} ${porosia.lastName || ""}`.trim();
+
+        const statusi = porosia.status || "Pending";
+
+        const rreshti = document.createElement("tr");
+
+        rreshti.innerHTML = `
+            <td>${siguroTekstin(porosia.orderId || "N/A")}</td>
+            <td>${siguroTekstin(emriKlientit || "Unknown")}</td>
+            <td>€${totali.toFixed(2)}</td>
+            <td>
+                <span class="order-status status-${statusi.toLowerCase()}">
+                    ${siguroTekstin(statusi)}
+                </span>
+            </td>
+        `;
+
+        recentOrdersList.appendChild(rreshti);
+    });
 }
 
-// Përditësojmë Dashboard-in
+
+// ========================================
+// 24. NISJA E ADMIN PANEL
+// ========================================
+
+perditesoPorositeVjetra();
+
+shfaqPorosite();
 shfaqDashboard();
+
+merrProduktet();
 

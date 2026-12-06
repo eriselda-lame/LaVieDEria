@@ -4,13 +4,6 @@
 // ========================================
 
 
-// MARRIM PRODUKTET NGA ADMIN PANEL
-
-let produktetRuajtura = JSON.parse(
-    localStorage.getItem("lavieAdminProducts")
-) || [];
-
-
 // KATEGORITË
 
 const emratKategorive = {
@@ -34,13 +27,6 @@ const parametrat = new URLSearchParams(
 const idProduktit = parametrat.get("id");
 
 
-// GJEJMË PRODUKTIN
-
-const produkti = produktetRuajtura.find(
-    elementi => elementi.id === idProduktit
-);
-
-
 // ELEMENTET HTML
 
 const fotografia = document.getElementById("product-image");
@@ -50,55 +36,157 @@ const cmimi = document.getElementById("product-price");
 const pershkrimi = document.getElementById("product-description");
 
 
-// SHFAQIM PRODUKTIN
+// MARRIM PRODUKTET NGA MYSQL
 
-if (produkti) {
+async function merrProduktin() {
 
-    fotografia.src = produkti.image;
-    fotografia.alt = produkti.name;
+    try {
 
-    emri.textContent = produkti.name;
+        const pergjigjja = await fetch("api/products.php");
 
-    kategoria.textContent =
-        emratKategorive[produkti.category] || produkti.category;
+        if (!pergjigjja.ok) {
+            throw new Error(
+                "Server error: " + pergjigjja.status
+            );
+        }
 
-    cmimi.textContent =
-        "€" + Number(produkti.price).toFixed(2);
-
-    pershkrimi.textContent =
-        produkti.description ||
-        "Discover this elegant piece from La Vie d’Èria.";
-
-    document.title =
-        produkti.name + " | La Vie d'Èria";
+        const rezultat = await pergjigjja.json();
 
 
-} else {
+        // API KTHEN LISTEN DIREKTE TE PRODUKTEVE
 
-    document.querySelector(".product-details-container").innerHTML = `
+        const produktet = Array.isArray(rezultat)
+            ? rezultat
+            : (
+                Array.isArray(rezultat.data)
+                    ? rezultat.data
+                    : []
+            );
 
-        <div class="product-not-found">
 
-            <h1>Product Not Found</h1>
+        // GJEJMË PRODUKTIN SIPAS ID-SË
 
-            <p>The product you are looking for does not exist.</p>
+        const produkti = produktet.find(
+            elementi =>
+                String(elementi.id) === String(idProduktit)
+        );
 
-            <a href="shop.html">Return to Shop</a>
 
-        </div>
+        // NËSE PRODUKTI NUK EKZISTON
 
-    `;
+        if (!produkti) {
+
+            console.error(
+                "Product not found. ID:",
+                idProduktit
+            );
+
+            shfaqProduktMungon();
+
+            return;
+
+        }
+
+
+        // SHFAQIM FOTOGRAFINË
+
+        fotografia.src = produkti.image;
+        fotografia.alt = produkti.name;
+
+
+        // SHFAQIM EMRIN
+
+        emri.textContent = produkti.name;
+
+
+        // SHFAQIM KATEGORINË
+
+        kategoria.textContent =
+            emratKategorive[produkti.category] ||
+            produkti.category;
+
+
+        // SHFAQIM ÇMIMIN
+
+        cmimi.textContent =
+            "€" + Number(produkti.price).toFixed(2);
+
+
+        // SHFAQIM PËRSHKRIMIN
+
+        pershkrimi.textContent =
+            produkti.description ||
+            "Discover this elegant piece from La Vie d’Èria.";
+
+
+        // NDRYSHOJMË TITULLIN E FAQES
+
+        document.title =
+            produkti.name + " | La Vie d'Èria";
+
+
+        // AKTIVIZOJMË SHOPPING CART
+
+        aktivizoShporten(produkti);
+
+
+    } catch (gabim) {
+
+        console.error(
+            "Product details error:",
+            gabim
+        );
+
+        shfaqProduktMungon();
+
+    }
 
 }
 
 
-// SHTIMI NE SHOPPING CART
+// PRODUKTI NUK U GJET
 
-const addButton = document.getElementById(
-    "add-product-to-cart"
-);
+function shfaqProduktMungon() {
 
-if (produkti && addButton) {
+    const container = document.querySelector(
+        ".product-details-container"
+    );
+
+    if (container) {
+
+        container.innerHTML = `
+
+            <div class="product-not-found">
+
+                <h1>Product Not Found</h1>
+
+                <p>
+                    The product you are looking for does not exist.
+                </p>
+
+                <a href="shop.html">
+                    Return to Shop
+                </a>
+
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+// SHTIMI NË SHOPPING CART
+
+function aktivizoShporten(produkti) {
+
+    const addButton = document.getElementById(
+        "add-product-to-cart"
+    );
+
+    if (!addButton) return;
+
 
     addButton.addEventListener("click", function() {
 
@@ -125,7 +213,7 @@ if (produkti && addButton) {
         ) || [];
 
 
-        // KONTROLLOJMË NËSE EKZISTON I NJËJTI PRODUKT
+        // KONTROLLOJMË NËSE PRODUKTI EKZISTON
         // ME TË NJËJTËN MADHËSI
 
         const produktNeShporte = shporta.find(
@@ -175,5 +263,12 @@ if (produkti && addButton) {
     });
 
 }
+
+
+// NISIM NGARKIMIN E PRODUKTIT
+
+merrProduktin();
+
+
 
 

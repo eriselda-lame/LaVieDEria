@@ -1,155 +1,112 @@
 
- // ===================================
- // LA VIE D'ÈRIA - CART JAVASCRIPT
- // ===================================
+// ===================================
+// LA VIE D'ÈRIA - CART JAVASCRIPT
+// ===================================
 
-
-// Marrim produktet e ruajtura ne shporte
+// MARRIM PRODUKTET NGA LOCAL STORAGE
 let cart = JSON.parse(localStorage.getItem("lavieCart")) || [];
 
-
-// Marrim produktet aktuale nga Admin Panel
-const produktetAdmin = JSON.parse(
-    localStorage.getItem("lavieAdminProducts")
-);
-
-
-// Produktet e vjetra pa madhesi marrin One Size
-cart.forEach(produkti => {
-    if (!produkti.size) {
-        produkti.size = "One Size";
-    }
-});
-
-
-// SINKRONIZIMI ME ADMIN PANEL
-
-function sinkronizoCart() {
-
-    // Kontrollojme nese ekziston lista e produkteve
-    if (Array.isArray(produktetAdmin)) {
-
-        cart = cart
-            .map(artikulli => {
-
-                const produktiAktual = produktetAdmin.find(
-                    produkti => produkti.id === artikulli.id
-                );
-
-                // Nese produkti eshte fshire nga Admin Panel
-                if (!produktiAktual) {
-                    return null;
-                }
-
-                // Perditesojme te dhenat, duke ruajtur sasine dhe madhesine
-                return {
-                    ...artikulli,
-                    name: produktiAktual.name,
-                    price: Number(produktiAktual.price),
-                    image: produktiAktual.image,
-                    size: artikulli.size || "One Size"
-                };
-
-            })
-            .filter(produkti => produkti !== null);
-
-    }
-
-    ruajCart();
-}
-
-
+// ===================================
 // RUAJTJA E SHPORTES
+// ===================================
 
 function ruajCart() {
     localStorage.setItem("lavieCart", JSON.stringify(cart));
 }
 
+// ===================================
+// GJEJME PRODUKTIN
+// ===================================
 
-// Kontrollojme nese ekziston i njejti produkt dhe madhesi
 function gjejProduktin(id, size) {
-
     return cart.find(produkti =>
-        produkti.id === id && produkti.size === size
+        String(produkti.id) === String(id) &&
+        produkti.size === size
     );
-
 }
 
+// ===================================
+// SIGURIA E TEKSTIT
+// ===================================
 
+function siguroTekstin(vlera) {
+    return String(vlera ?? "").replace(/[&<>"']/g, karakteri => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[karakteri]);
+}
+
+// ===================================
 // SHTIMI I PRODUKTEVE NGA SHOP
+// ===================================
 
-const butonatCart = document.querySelectorAll(".add-to-cart");
+document.addEventListener("click", function(event) {
 
-butonatCart.forEach(butoni => {
+    const butoni = event.target.closest(".add-to-cart");
 
-    butoni.addEventListener("click", function() {
+    if (!butoni) return;
 
-        const karta = this.closest(".product-card");
+    const karta = butoni.closest(".product-card");
 
-        const id = karta.dataset.id;
-        const madhesia = "One Size";
+    if (!karta) return;
 
-        const produktiEkzistues = gjejProduktin(id, madhesia);
+    const id = karta.dataset.id;
+    const madhesia = "One Size";
 
-        if (produktiEkzistues) {
+    const ekzistues = gjejProduktin(id, madhesia);
 
-            produktiEkzistues.quantity++;
+    if (ekzistues) {
 
-        } else {
+        ekzistues.quantity =
+            Number(ekzistues.quantity || 0) + 1;
 
-            const produktiRi = {
-                id: id,
-                name: karta.dataset.name,
-                price: Number(karta.dataset.price),
-                image: karta.querySelector("img").getAttribute("src"),
-                quantity: 1,
-                size: madhesia
-            };
+    } else {
 
-            cart.push(produktiRi);
+        const imazhi = karta.querySelector("img");
 
-        }
+        cart.push({
+            id: id,
+            name: karta.dataset.name,
+            price: Number(karta.dataset.price),
+            image: imazhi ? imazhi.getAttribute("src") : "",
+            quantity: 1,
+            size: madhesia
+        });
+    }
 
-        ruajCart();
+    ruajCart();
 
-        this.textContent = "ADDED TO CART";
+    butoni.textContent = "ADDED TO CART";
 
-        setTimeout(() => {
-            this.textContent = "ADD TO CART";
-        }, 1200);
-
-    });
+    setTimeout(() => {
+        butoni.textContent = "ADD TO CART";
+    }, 1200);
 
 });
 
-
-// ELEMENTET E FAQES CART
-
-const cartContainer = document.querySelector("#cart-products");
-const cartCount = document.querySelector("#cart-count");
-const subtotalElement = document.querySelector("#cart-subtotal");
-const shippingElement = document.querySelector("#cart-shipping");
-const totalElement = document.querySelector("#cart-total");
-
-
+// ===================================
 // SHFAQJA E PRODUKTEVE NE CART
+// ===================================
 
 function shfaqCart() {
 
-    if (!cartContainer) {
-        return;
-    }
+    // Marrim elementin direkt nga faqja
+    const cartContainer = document.querySelector("#cart-products");
+
+    if (!cartContainer) return;
 
     cartContainer.innerHTML = "";
 
     let subtotal = 0;
     let sasiaTotale = 0;
 
-
     cart.forEach(produkti => {
 
-        const cmimi = Number(produkti.price);
-        const sasia = Number(produkti.quantity);
+        const cmimi = Number(produkti.price) || 0;
+        const sasia = Number(produkti.quantity) || 1;
 
         subtotal += cmimi * sasia;
         sasiaTotale += sasia;
@@ -160,24 +117,28 @@ function shfaqCart() {
 
         karta.innerHTML = `
             <div class="cart-item-image">
-                <img src="${produkti.image}" alt="${produkti.name}">
+                <img
+                    src="${siguroTekstin(produkti.image)}"
+                    alt="${siguroTekstin(produkti.name)}"
+                >
             </div>
 
             <div class="cart-item-info">
-                <h3>${produkti.name}</h3>
+
+                <h3>${siguroTekstin(produkti.name)}</h3>
 
                 <p>€${cmimi.toFixed(2)}</p>
 
                 <p class="cart-item-size">
-                    Size: ${produkti.size}
+                    Size: ${siguroTekstin(produkti.size || "One Size")}
                 </p>
 
                 <div class="quantity-controls">
 
                     <button
                         class="decrease-quantity"
-                        data-id="${produkti.id}"
-                        data-size="${produkti.size}">
+                        data-id="${siguroTekstin(produkti.id)}"
+                        data-size="${siguroTekstin(produkti.size)}">
                         −
                     </button>
 
@@ -185,8 +146,8 @@ function shfaqCart() {
 
                     <button
                         class="increase-quantity"
-                        data-id="${produkti.id}"
-                        data-size="${produkti.size}">
+                        data-id="${siguroTekstin(produkti.id)}"
+                        data-size="${siguroTekstin(produkti.size)}">
                         +
                     </button>
 
@@ -194,10 +155,11 @@ function shfaqCart() {
 
                 <button
                     class="remove-cart-item"
-                    data-id="${produkti.id}"
-                    data-size="${produkti.size}">
+                    data-id="${siguroTekstin(produkti.id)}"
+                    data-size="${siguroTekstin(produkti.size)}">
                     REMOVE
                 </button>
+
             </div>
 
             <div class="cart-item-total">
@@ -209,61 +171,64 @@ function shfaqCart() {
 
     });
 
+    // NUMRI I PRODUKTEVE
+    const cartCount = document.querySelector("#cart-count");
 
-    // Numri total i artikujve
     if (cartCount) {
         cartCount.textContent = sasiaTotale;
     }
 
-
-    // Llogaritja e transportit
-    let shipping = 0;
-
-    if (cart.length > 0 && subtotal < 100) {
-        shipping = 5;
-    }
-
-
-    // Llogaritja e totalit
+    // LLOGARITJET
+    const shipping = cart.length > 0 && subtotal < 100 ? 5 : 0;
     const total = subtotal + shipping;
 
+    const subtotalElement = document.querySelector("#cart-subtotal");
+    const shippingElement = document.querySelector("#cart-shipping");
+    const totalElement = document.querySelector("#cart-total");
+
     if (subtotalElement) {
-        subtotalElement.textContent = "€" + subtotal.toFixed(2);
+        subtotalElement.textContent =
+            "€" + subtotal.toFixed(2);
     }
 
     if (shippingElement) {
         shippingElement.textContent =
-            shipping === 0 && cart.length > 0
+            cart.length > 0 && shipping === 0
                 ? "FREE"
                 : "€" + shipping.toFixed(2);
     }
 
     if (totalElement) {
-        totalElement.textContent = "€" + total.toFixed(2);
+        totalElement.textContent =
+            "€" + total.toFixed(2);
     }
 
-
-    // Shporta bosh
+    // SHPORTË BOSH
     if (cart.length === 0) {
 
         cartContainer.innerHTML = `
             <div class="empty-cart">
+
                 <span>♧</span>
+
                 <h3>Your shopping bag is empty</h3>
-                <p>Discover our collection and find something you love.</p>
+
+                <p>
+                    Discover our collection and find something you love.
+                </p>
+
                 <a href="shop.html" class="continue-shopping">
                     CONTINUE SHOPPING
                 </a>
+
             </div>
         `;
-
     }
 
-
+    // AKTIVIZIMI I BUTONAVE
     aktivizoButonatCart();
 
-
-    // Kontrollojme butonin Checkout
+    // BUTONI CHECKOUT
     const checkoutButton = document.querySelector(".checkout-btn");
 
     if (checkoutButton) {
@@ -273,48 +238,47 @@ function shfaqCart() {
 
         checkoutButton.style.opacity =
             cart.length === 0 ? "0.5" : "1";
-
     }
 
 }
 
-
-// NDRYSHIMI I SASISE DHE HEQJA E PRODUKTEVE
+// ===================================
+// BUTONAT E SASISE DHE HEQJES
+// ===================================
 
 function aktivizoButonatCart() {
 
-
-    // Rritja e sasise
+    // RRITJA E SASISE
     document.querySelectorAll(".increase-quantity").forEach(butoni => {
 
-        butoni.addEventListener("click", function() {
+        butoni.onclick = function() {
 
-            const id = this.dataset.id;
-            const madhesia = this.dataset.size;
-
-            const produkti = gjejProduktin(id, madhesia);
+            const produkti = gjejProduktin(
+                this.dataset.id,
+                this.dataset.size
+            );
 
             if (produkti) {
-                produkti.quantity++;
+                produkti.quantity =
+                    Number(produkti.quantity) + 1;
             }
 
             ruajCart();
             shfaqCart();
 
-        });
+        };
 
     });
 
-
-    // Ulja e sasise
+    // ULJA E SASISE
     document.querySelectorAll(".decrease-quantity").forEach(butoni => {
 
-        butoni.addEventListener("click", function() {
+        butoni.onclick = function() {
 
             const id = this.dataset.id;
-            const madhesia = this.dataset.size;
+            const size = this.dataset.size;
 
-            const produkti = gjejProduktin(id, madhesia);
+            const produkti = gjejProduktin(id, size);
 
             if (produkti) {
 
@@ -322,8 +286,9 @@ function aktivizoButonatCart() {
 
                 if (produkti.quantity <= 0) {
 
-                    cart = cart.filter(produkti =>
-                        !(produkti.id === id && produkti.size === madhesia)
+                    cart = cart.filter(elementi =>
+                        !(String(elementi.id) === String(id) &&
+                          elementi.size === size)
                     );
 
                 }
@@ -333,35 +298,50 @@ function aktivizoButonatCart() {
             ruajCart();
             shfaqCart();
 
-        });
+        };
 
     });
 
-
-    // Heqja e produktit
+    // HEQJA E PRODUKTIT
     document.querySelectorAll(".remove-cart-item").forEach(butoni => {
 
-        butoni.addEventListener("click", function() {
+        butoni.onclick = function() {
 
             const id = this.dataset.id;
-            const madhesia = this.dataset.size;
+            const size = this.dataset.size;
 
-            cart = cart.filter(produkti =>
-                !(produkti.id === id && produkti.size === madhesia)
+            cart = cart.filter(elementi =>
+                !(String(elementi.id) === String(id) &&
+                  elementi.size === size)
             );
 
             ruajCart();
             shfaqCart();
 
-        });
+        };
 
     });
 
 }
 
+// ===================================
+// NISJA E CART
+// ===================================
 
-// SINKRONIZOJME DHE SHFAQIM SHPORTEN
+function nisCart() {
 
-sinkronizoCart();
-shfaqCart();
+    cart = JSON.parse(localStorage.getItem("lavieCart")) || [];
 
+    shfaqCart();
+
+}
+
+if (document.readyState === "loading") {
+
+    document.addEventListener("DOMContentLoaded", nisCart);
+
+} else {
+
+    nisCart();
+
+}

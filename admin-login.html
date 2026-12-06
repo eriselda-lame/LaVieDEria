@@ -6,14 +6,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <meta name="description" content="Admin login - La Vie d'Èria">
+
     <title>Admin Login | La Vie d'Èria</title>
+
+    <!-- GOOGLE FONTS -->
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 
+    <!-- CSS -->
+
     <link rel="stylesheet" href="css/admin-login.css">
+
 </head>
 
 <body>
@@ -24,45 +31,83 @@
 
         <div class="login-container">
 
+            <!-- BRAND -->
+
             <a href="index.html" class="brand-name">
                 LA VIE <span>D'ÈRIA</span>
             </a>
 
-            <div class="login-heading">
-                <p class="login-subtitle">ADMINISTRATION</p>
 
-                <h1>Welcome <span>Back.</span></h1>
+            <!-- HEADING -->
+
+            <div class="login-heading">
+
+                <p class="login-subtitle">
+                    ADMINISTRATION
+                </p>
+
+                <h1>
+                    Welcome <span>Back.</span>
+                </h1>
 
                 <p class="login-description">
                     Sign in to manage your boutique.
                 </p>
+
             </div>
+
+
+            <!-- LOGIN FORM -->
 
             <form id="admin-login-form">
 
                 <div class="form-group">
-                    <label for="admin-email">Email Address</label>
+
+                    <label for="admin-email">
+                        Email Address
+                    </label>
 
                     <input
                         type="email"
                         id="admin-email"
+                        name="email"
                         placeholder="Enter your email"
+                        autocomplete="username"
                         required
                     >
+
                 </div>
 
+
                 <div class="form-group">
-                    <label for="admin-password">Password</label>
+
+                    <label for="admin-password">
+                        Password
+                    </label>
 
                     <input
                         type="password"
                         id="admin-password"
+                        name="password"
                         placeholder="Enter your password"
+                        autocomplete="current-password"
                         required
                     >
+
                 </div>
 
-                <p id="login-error" class="login-error"></p>
+
+                <!-- ERROR MESSAGE -->
+
+                <p
+                    id="login-error"
+                    class="login-error"
+                    role="alert"
+                    aria-live="polite">
+                </p>
+
+
+                <!-- LOGIN BUTTON -->
 
                 <button type="submit" class="login-button">
                     SIGN IN
@@ -70,9 +115,15 @@
 
             </form>
 
+
+            <!-- BACK TO SHOP -->
+
             <a href="index.html" class="back-to-shop">
                 ← Back to Boutique
             </a>
+
+
+            <!-- FOOTER -->
 
             <p class="login-footer">
                 © 2026 La Vie d'Èria. All rights reserved.
@@ -81,6 +132,14 @@
         </div>
 
     </main>
-<script src="js/admin-auth.js"></script>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script src="js/admin-auth.js"></script>
+
 </body>
+
 </html>
+
+

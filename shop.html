@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="sq">
 
@@ -17,12 +18,15 @@
 
 <body>
 
-    <!-- Announcement Bar -->
+    <!-- ANNOUNCEMENT BAR -->
+
     <div class="announcement-bar">
         FREE SHIPPING ON ORDERS OVER €100
     </div>
 
-    <!-- Header -->
+
+    <!-- HEADER -->
+
     <header class="header">
 
         <div class="logo">
@@ -45,7 +49,9 @@
 
     </header>
 
-    <!-- Shop Banner -->
+
+    <!-- SHOP BANNER -->
+
     <section class="shop-banner">
 
         <p>LA VIE D’ÈRIA COLLECTION</p>
@@ -56,7 +62,9 @@
 
     </section>
 
-    <!-- Shop Content -->
+
+    <!-- SHOP CONTENT -->
+
     <main class="shop-page">
 
         <div class="shop-heading">
@@ -66,212 +74,106 @@
                 <h2>All Products</h2>
             </div>
 
-            <p class="products-count">Showing our collection</p>
+            <p class="products-count">
+                Showing our collection
+            </p>
 
         </div>
 
-   
-<div class="shop-search">
-    <input
-        type="search"
-        id="search-input"
-        placeholder="Search for products..."
-        aria-label="Search for products"
-    >
-    <span class="search-icon">⌕</span>
-</div>
 
-<!-- Price Filter -->
-<div class="price-filter">
+        <!-- SEARCH -->
 
-    <label for="price-select">Filter by price:</label>
+        <div class="shop-search">
 
-    <select id="price-select">
-        <option value="all">All Prices</option>
-        <option value="0-50">Under €50</option>
-        <option value="50-100">€50 - €100</option>
-        <option value="100-150">€100 - €150</option>
-        <option value="150+">Over €150</option>
-    </select>
+            <input
+                type="search"
+                id="search-input"
+                placeholder="Search for products..."
+                aria-label="Search for products"
+            >
 
-</div>
+            <span class="search-icon">⌕</span>
 
-<!-- Categories Filter -->
-<div class="shop-categories">
-
-    <button type="button" class="category-filter active" data-category="all">
-        All
-    </button>
-
-    <button type="button" class="category-filter" data-category="dresses">
-        Dresses
-    </button>
-
-    <button type="button" class="category-filter" data-category="sets">
-        Sets
-    </button>
-
-    <button type="button" class="category-filter" data-category="jeans">
-        Jeans
-    </button>
-
-    <button type="button" class="category-filter" data-category="plush">
-        Plush & Teddy
-    </button>
-
-    <button type="button" class="category-filter" data-category="tops">
-        Tops
-    </button>
-
-    <button type="button" class="category-filter" data-category="skirts">
-        Skirts
-    </button>
-
-    <button type="button" class="category-filter" data-category="jackets">
-        Jackets & Coats
-    </button>
-
-    <button type="button" class="category-filter" data-category="accessories">
-        Accessories
-    </button>
-
-</div>
+        </div>
 
 
+        <!-- PRICE FILTER -->
 
-        <!-- Products -->
+        <div class="price-filter">
+
+            <label for="price-select">
+                Filter by price:
+            </label>
+
+            <select id="price-select">
+
+                <option value="all">All Prices</option>
+                <option value="0-50">Under €50</option>
+                <option value="50-100">€50 - €100</option>
+                <option value="100-150">€100 - €150</option>
+                <option value="150+">Over €150</option>
+
+            </select>
+
+        </div>
+
+
+        <!-- CATEGORY FILTERS -->
+
+        <div class="shop-categories">
+
+            <button type="button" class="category-filter active" data-category="all">
+                All
+            </button>
+
+            <button type="button" class="category-filter" data-category="dresses">
+                Dresses
+            </button>
+
+            <button type="button" class="category-filter" data-category="sets">
+                Sets
+            </button>
+
+            <button type="button" class="category-filter" data-category="jeans">
+                Jeans
+            </button>
+
+            <button type="button" class="category-filter" data-category="plush">
+                Plush & Teddy
+            </button>
+
+            <button type="button" class="category-filter" data-category="tops">
+                Tops
+            </button>
+
+            <button type="button" class="category-filter" data-category="skirts">
+                Skirts
+            </button>
+
+            <button type="button" class="category-filter" data-category="jackets">
+                Jackets & Coats
+            </button>
+
+            <button type="button" class="category-filter" data-category="accessories">
+                Accessories
+            </button>
+
+        </div>
+
+
+        <!-- PRODUCTS FROM MYSQL -->
+
         <section class="shop-products">
 
-            <!-- Product 1 -->
-            <article class="product-card"
-                data-id="dress-01"
-                data-name="Midnight Satin Dress"
-                data-price="59.90"
-                data-category="dresses">
-
-                <div class="product-image">
-
-                    <img src="images/products/dress-01.jpg" alt="Midnight Satin Dress">
-
-                    <span class="product-label">NEW</span>
-
-                    <button type="button" class="favorite-btn" aria-label="Add to favorites">
-                        ♡
-                    </button>
-
-                </div>
-
-                <div class="product-info">
-                    <h3>Midnight Satin Dress</h3>
-                    <p>€59.90</p>
-<a href="product.html?id=dress-01" class="view-details">
-    VIEW DETAILS
-</a>
-    <button type="button" class="add-to-cart">
-        ADD TO CART
-    </button>
-                </div>
-
-            </article>
-
-            <!-- Product 2 -->
-            <article class="product-card"
-                data-id="set-01"
-                data-name="Élégance Set"
-                data-price="74.90"
-                data-category="sets">
-
-                <div class="product-image">
-
-                    <img src="images/products/set-01.jpg" alt="Élégance Set">
-
-                    <button type="button" class="favorite-btn" aria-label="Add to favorites">
-                        ♡
-                    </button>
-
-                </div>
-
-                <div class="product-info">
-                    <h3>Élégance Set</h3>
-                    <p>€74.90</p>
-    <a href="product.html?id=set-01" class="view-details">
-    VIEW DETAILS
-</a>
-    <button type="button" class="add-to-cart">
-        ADD TO CART
-    </button>
-                </div>
-
-            </article>
-
-            <!-- Product 3 -->
-            <article class="product-card"
-                data-id="jeans-01"
-                data-name="Classic Wide Jeans"
-                data-price="44.90"
-                data-category="jeans">
-
-                <div class="product-image">
-
-                    <img src="images/products/jeans-01.jpg" alt="Classic Wide Jeans">
-
-                    <button type="button" class="favorite-btn" aria-label="Add to favorites">
-                        ♡
-                    </button>
-
-                </div>
-
-                <div class="product-info">
-                    <h3>Classic Wide Jeans</h3>
-                    <p>€44.90</p>
-<a href="product.html?id=jeans-01" class="view-details">
-    VIEW DETAILS
-</a>
-    <button type="button" class="add-to-cart">
-        ADD TO CART
-    </button>
-                </div>
-
-            </article>
-
-            <!-- Product 4 -->
-            <article class="product-card"
-                data-id="teddy-01"
-                data-name="Soft Teddy Jacket"
-                data-price="89.90"
-                data-category="plush">
-
-                <div class="product-image">
-
-                    <img src="images/products/teddy-01.jpg" alt="Soft Teddy Jacket">
-
-                    <span class="product-label">POPULAR</span>
-
-                    <button type="button" class="favorite-btn" aria-label="Add to favorites">
-                        ♡
-                    </button>
-
-                </div>
-
-                <div class="product-info">
-                    <h3>Soft Teddy Jacket</h3>
-                    <p>€89.90</p>
- <a href="product.html?id=teddy-01" class="view-details">
-    VIEW DETAILS
-</a>
-    <button type="button" class="add-to-cart">
-        ADD TO CART
-    </button>
- 
-                </div>
-
-            </article>
+            <!-- Products are loaded dynamically from api/products.php -->
 
         </section>
 
     </main>
 
-    <!-- Footer -->
+
+    <!-- FOOTER -->
+
     <footer class="footer">
 
         <div class="footer-content">
@@ -281,43 +183,72 @@
                 <p>Elegance is a way of life.</p>
             </div>
 
+
             <div class="footer-column">
+
                 <h3>QUICK LINKS</h3>
+
                 <a href="index.html">Home</a>
                 <a href="shop.html">Shop</a>
                 <a href="about.html">About Us</a>
                 <a href="contact.html">Contact</a>
+
             </div>
 
+
             <div class="footer-column">
+
                 <h3>CUSTOMER CARE</h3>
+
                 <a href="#">Shipping & Delivery</a>
                 <a href="#">Returns & Exchanges</a>
                 <a href="#">Privacy Policy</a>
+
             </div>
 
+
             <div class="footer-newsletter">
+
                 <h3>JOIN OUR WORLD</h3>
-                <p>Be the first to discover our latest collections.</p>
+
+                <p>
+                    Be the first to discover our latest collections.
+                </p>
 
                 <form>
-                    <input type="email" placeholder="Your email address">
-                    <button type="submit">SUBSCRIBE</button>
+
+                    <input
+                        type="email"
+                        placeholder="Your email address"
+                    >
+
+                    <button type="submit">
+                        SUBSCRIBE
+                    </button>
+
                 </form>
+
             </div>
 
         </div>
 
+
         <div class="footer-bottom">
-            <p>© 2026 La Vie d’Èria. All rights reserved.</p>
+
+            <p>
+                © 2026 La Vie d’Èria. All rights reserved.
+            </p>
+
         </div>
 
     </footer>
 
-    <!-- JavaScript -->
+
+    <!-- JAVASCRIPT -->
+
     <script src="js/shop.js"></script>
     <script src="js/cart.js"></script>
     <script src="js/filters.js"></script>
+
 </body>
 </html>
-

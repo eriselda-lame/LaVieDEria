@@ -1,84 +1,64 @@
 
 // ========================================
-// LA VIE D'ÈRIA - ADMIN AUTHENTICATION
+// LA VIE D'ÈRIA - PHP ADMIN AUTHENTICATION
 // ========================================
 
-// Kredencialet demonstrative të administratorit
-const adminEmail = "admin@laviederia.com";
-const adminPassword = "LaVieAdmin2026!";
-
-// Kontrollojmë nëse jemi në faqen e Login
-const loginForm = document.getElementById("admin-login-form");
+const loginForm = document.querySelector("#admin-login-form");
 
 if (loginForm) {
 
-    // Nëse administratori është identifikuar më parë
-    if (sessionStorage.getItem("lavieAdminLoggedIn") === "true") {
-        window.location.href = "admin.html";
-    }
-
-    loginForm.addEventListener("submit", function(event) {
+    loginForm.addEventListener("submit", async function (event) {
 
         event.preventDefault();
 
-        const email = document.getElementById("admin-email").value.trim();
-        const password = document.getElementById("admin-password").value;
+        const email = document.querySelector("#admin-email").value.trim();
 
-        const errorMessage = document.getElementById("login-error");
+        const password = document.querySelector("#admin-password").value;
 
-        // Kontrollojmë kredencialet
-        if (email === adminEmail && password === adminPassword) {
+        const message = document.querySelector("#login-error");
 
-            sessionStorage.setItem("lavieAdminLoggedIn", "true");
+        message.textContent = "";
 
-            errorMessage.textContent = "";
+        try {
 
-            window.location.href = "admin.html";
+            const response = await fetch("api/admin-login.php", {
 
-        } else {
+                method: "POST",
 
-            errorMessage.textContent =
-                "Incorrect email or password. Please try again.";
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                credentials: "same-origin",
+
+                body: JSON.stringify({
+                    email: email,
+                    password: password
+                })
+
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+
+                message.textContent = result.message || "Login failed.";
+
+                return;
+
+            }
+
+            window.location.href = "admin.php";
+
+        } catch (error) {
+
+            message.textContent = "Unable to connect to the server.";
+
+            console.error(error);
+
         }
 
     });
+
 }
 
-
-// ========================================
-// MBROJTJA E ADMIN PANEL
-// ========================================
-
-if (window.location.pathname.endsWith("/admin.html") ||
-    window.location.pathname === "admin.html") {
-
-    if (sessionStorage.getItem("lavieAdminLoggedIn") !== "true") {
-
-        window.location.replace("admin-login.html");
-
-    } else {
-
-        // Krijojmë butonin Logout
-        const sidebar = document.querySelector(".admin-sidebar");
-
-        if (sidebar && !document.getElementById("admin-logout-btn")) {
-
-            const logoutButton = document.createElement("button");
-
-            logoutButton.id = "admin-logout-btn";
-            logoutButton.textContent = "LOG OUT";
-
-            logoutButton.className = "admin-logout-btn";
-
-            sidebar.appendChild(logoutButton);
-
-            logoutButton.addEventListener("click", function() {
-
-                sessionStorage.removeItem("lavieAdminLoggedIn");
-
-                window.location.replace("admin-login.html");
-
-            });
-        }
-    }
-}

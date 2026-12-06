@@ -1,54 +1,30 @@
 
+
 // ===================================
 // LA VIE D'ÈRIA - FAVORITES JAVASCRIPT
 // ===================================
 
 
-// Marrim produktet e preferuara
-let favorites = JSON.parse(localStorage.getItem("lavieFavorites")) || [];
+// MARRIM PRODUKTET E PREFERUARA
 
-
-// Marrim produktet aktuale nga Admin Panel
-let produktetAdmin = JSON.parse(
-    localStorage.getItem("lavieAdminProducts")
+let favorites = JSON.parse(
+    localStorage.getItem("lavieFavorites")
 ) || [];
 
 
-// Marrim elementet HTML
-const favoritesContainer = document.querySelector(".favorites-container");
-const favoritesCount = document.querySelector("#favorites-count");
+// MARRIM ELEMENTET HTML
+
+const favoritesContainer = document.querySelector(
+    ".favorites-container"
+);
+
+const favoritesCount = document.querySelector(
+    "#favorites-count"
+);
 
 
-// Sinkronizojme te dhenat e produkteve
-function sinkronizoFavorites() {
+// RUAJMË FAVORITES
 
-    favorites = favorites
-        .map(favorite => {
-
-            const produktiAktual = produktetAdmin.find(
-                produkti => produkti.id === favorite.id
-            );
-
-            if (!produktiAktual) {
-                return null;
-            }
-
-            return {
-                ...favorite,
-                name: produktiAktual.name,
-                price: Number(produktiAktual.price),
-                image: produktiAktual.image,
-                category: produktiAktual.category
-            };
-
-        })
-        .filter(produkti => produkti !== null);
-
-    ruajFavorites();
-}
-
-
-// Ruajme ndryshimet
 function ruajFavorites() {
 
     localStorage.setItem(
@@ -59,33 +35,47 @@ function ruajFavorites() {
 }
 
 
-// Perditesojme numrin e produkteve
+// PËRDITËSOJMË NUMRIN E PRODUKTEVE
+
 function perditesoNumrin() {
 
-    favoritesCount.textContent = favorites.length;
+    if (favoritesCount) {
+        favoritesCount.textContent = favorites.length;
+    }
 
 }
 
 
-// Shfaqim produktet e preferuara
+// SHFAQIM PRODUKTET E PREFERUARA
+
 function shfaqFavorites() {
+
+    if (!favoritesContainer) return;
 
     favoritesContainer.innerHTML = "";
 
     perditesoNumrin();
 
 
-    // Nese nuk ka produkte
+    // NËSE NUK KA PRODUKTE
+
     if (favorites.length === 0) {
 
         favoritesContainer.innerHTML = `
             <div class="empty-favorites">
+
                 <span>♡</span>
+
                 <h3>Your wishlist is waiting</h3>
-                <p>You haven't added any products to your favorites yet.</p>
+
+                <p>
+                    You haven't added any products to your favorites yet.
+                </p>
+
                 <a href="shop.html" class="favorites-button">
                     DISCOVER PRODUCTS
                 </a>
+
             </div>
         `;
 
@@ -94,7 +84,8 @@ function shfaqFavorites() {
     }
 
 
-    // Shfaqim cdo produkt
+    // SHFAQIM ÇDO PRODUKT
+
     favorites.forEach(produkti => {
 
         const karta = document.createElement("article");
@@ -102,18 +93,43 @@ function shfaqFavorites() {
         karta.classList.add("favorite-card");
 
         karta.innerHTML = `
+
             <div class="favorite-image">
-                <img src="${produkti.image}" alt="${produkti.name}">
+
+                <img
+                    src="${siguroTekstin(produkti.image)}"
+                    alt="${siguroTekstin(produkti.name)}"
+                >
+
             </div>
 
             <div class="favorite-info">
-                <h3>${produkti.name}</h3>
-                <p>€${Number(produkti.price).toFixed(2)}</p>
 
-                <button class="remove-favorite" data-id="${produkti.id}">
+                <h3>${siguroTekstin(produkti.name)}</h3>
+
+                <p>
+                    €${Number(produkti.price).toFixed(2)}
+                </p>
+
+                <a
+                    href="product.html?id=${encodeURIComponent(produkti.id)}"
+                    class="view-details">
+
+                    VIEW DETAILS
+
+                </a>
+
+                <button
+                    type="button"
+                    class="remove-favorite"
+                    data-id="${siguroTekstin(produkti.id)}">
+
                     REMOVE
+
                 </button>
+
             </div>
+
         `;
 
         favoritesContainer.appendChild(karta);
@@ -121,8 +137,11 @@ function shfaqFavorites() {
     });
 
 
-    // Aktivizojme butonat REMOVE
-    const removeButtons = document.querySelectorAll(".remove-favorite");
+    // AKTIVIZOJMË BUTONAT REMOVE
+
+    const removeButtons = document.querySelectorAll(
+        ".remove-favorite"
+    );
 
     removeButtons.forEach(butoni => {
 
@@ -131,7 +150,7 @@ function shfaqFavorites() {
             const id = this.dataset.id;
 
             favorites = favorites.filter(
-                produkti => produkti.id !== id
+                produkti => String(produkti.id) !== String(id)
             );
 
             ruajFavorites();
@@ -145,6 +164,25 @@ function shfaqFavorites() {
 }
 
 
-// Sinkronizojme dhe shfaqim produktet
-sinkronizoFavorites();
+// SIGURIA E TEKSTIT
+
+function siguroTekstin(vlera) {
+
+    return String(vlera ?? "").replace(/[&<>"']/g, karakteri => {
+
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[karakteri];
+
+    });
+
+}
+
+
+// NISIM FAQEN
+
 shfaqFavorites();

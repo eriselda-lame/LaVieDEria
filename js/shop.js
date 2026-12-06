@@ -1,63 +1,12 @@
 
 /* ==========================================
    LA VIE D'ÈRIA - SHOP JAVASCRIPT
+   Products from MySQL database
 ========================================== */
 
+// PRODUKTET NGA MYSQL
 
-// PRODUKTET FILLESTARE
-
-const produktetFillestare = [
-    {
-        id: "dress-01",
-        name: "Midnight Satin Dress",
-        price: 59.90,
-        category: "dresses",
-        image: "images/products/dress-01.jpg",
-        description: "Elegant satin dress."
-    },
-    {
-        id: "set-01",
-        name: "Élégance Set",
-        price: 74.90,
-        category: "sets",
-        image: "images/products/set-01.jpg",
-        description: "Elegant matching set."
-    },
-    {
-        id: "jeans-01",
-        name: "Classic Wide Jeans",
-        price: 44.90,
-        category: "jeans",
-        image: "images/products/jeans-01.jpg",
-        description: "Classic wide-leg jeans."
-    },
-    {
-        id: "teddy-01",
-        name: "Soft Teddy Jacket",
-        price: 89.90,
-        category: "plush",
-        image: "images/products/teddy-01.jpg",
-        description: "Soft teddy jacket."
-    }
-];
-
-
-// MARRIM PRODUKTET NGA ADMIN PANEL
-
-let produktet = JSON.parse(
-    localStorage.getItem("lavieAdminProducts")
-);
-
-if (produktet === null) {
-
-    produktet = produktetFillestare;
-
-    localStorage.setItem(
-        "lavieAdminProducts",
-        JSON.stringify(produktet)
-    );
-
-}
+let produktet = [];
 
 
 // MARRIM FAVORITES
@@ -67,12 +16,13 @@ let favorites = JSON.parse(
 ) || [];
 
 
-// ELEMENTET HTML
+// ELEMENTI HTML
 
-const konteineriProdukteve = document.querySelector(".shop-products");
+const konteineriProdukteve =
+    document.querySelector(".shop-products");
 
 
-// FUNKSION PËR SIGURINË E TEKSTIT
+// FUNKSION PER SIGURINE E TEKSTIT
 
 function siguroTekstin(vlera) {
 
@@ -103,7 +53,7 @@ function ruajFavorites() {
 }
 
 
-// KONTROLLOJMË NËSE ËSHTË FAVORITE
+// KONTROLLOJME NËSE PRODUKTI ESHTE FAVORITE
 
 function eshteFavorite(id) {
 
@@ -114,7 +64,7 @@ function eshteFavorite(id) {
 }
 
 
-// KRIJOJMË KARTËN E PRODUKTIT
+// KRIJOJME KARTEN E PRODUKTIT
 
 function krijoKarten(produkti) {
 
@@ -127,7 +77,9 @@ function krijoKarten(produkti) {
 
     const zemra = eshteFavorite(produkti.id) ? "♥" : "♡";
 
-    const klasaFavorite = eshteFavorite(produkti.id) ? "active" : "";
+    const klasaFavorite = eshteFavorite(produkti.id)
+        ? "active"
+        : "";
 
     let etiketa = "";
 
@@ -200,7 +152,7 @@ function krijoKarten(produkti) {
 }
 
 
-// SHFAQIM TË GJITHA PRODUKTET
+// SHFAQIM PRODUKTET
 
 function shfaqProduktet() {
 
@@ -217,7 +169,6 @@ function shfaqProduktet() {
         return;
     }
 
-
     produktet.forEach(produkti => {
 
         konteineriProdukteve.innerHTML +=
@@ -228,7 +179,7 @@ function shfaqProduktet() {
 }
 
 
-// SHTOJMË OSE HEQIM FAVORITES
+// SHTOJME OSE HEQIM FAVORITES
 
 function ndryshoFavorite(karta) {
 
@@ -267,7 +218,7 @@ function ndryshoFavorite(karta) {
 }
 
 
-// PËRDITËSOJMË ZEMRAT
+// PERDITESOJME ZEMRAT
 
 function perditesoButonat() {
 
@@ -323,9 +274,50 @@ konteineriProdukteve.addEventListener("click", function(event) {
 });
 
 
-// NISJA E FAQES
+// MARRIM PRODUKTET NGA BACKEND
 
-shfaqProduktet();
+async function merrProduktet() {
 
-perditesoButonat();
+    try {
 
+        const response = await fetch("api/products.php");
+
+        if (!response.ok) {
+            throw new Error("Server error: " + response.status);
+        }
+
+        const teDhenat = await response.json();
+
+        if (!Array.isArray(teDhenat)) {
+            throw new Error("Invalid products response.");
+        }
+
+        produktet = teDhenat;
+
+        shfaqProduktet();
+
+        perditesoButonat();
+
+        // Aktivizojme filtrat pasi produktet jane shfaqur
+        if (typeof window.filtroProduktet === "function") {
+            window.filtroProduktet();
+        }
+
+    } catch (error) {
+
+        console.error("Product loading error:", error);
+
+        konteineriProdukteve.innerHTML = `
+            <p class="empty-products">
+                Unable to load products. Please try again later.
+            </p>
+        `;
+
+    }
+
+}
+
+
+// NISJA E SHOP
+
+merrProduktet();
